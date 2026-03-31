@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MP_crono">
+<title>MP_crono</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
+:root{--bg-deep:#070b14;--bg-mid:#0d1424;--bg-card:#111827;--bg-elevated:#1a2235;--border:#1e2d45;--border-bright:#2a4060;--accent:#1e90ff;--accent-glow:rgba(30,144,255,0.3);--accent2:#00d4aa;--accent3:#ff6b35;--text-primary:#e8eef5;--text-secondary:#7a93b0;--text-dim:#3d5470;--success:#00c896;--warning:#ffb400;--danger:#ff4560;--week-w:28px;--row-h:38px;--label-w:320px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Exo 2',sans-serif;background:var(--bg-deep);color:var(--text-primary);overflow:hidden}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+/* LOGIN */
+#screen-login{background:radial-gradient(ellipse at 30% 20%,rgba(30,144,255,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(0,212,170,.05) 0%,transparent 50%),var(--bg-deep);align-items:center;justify-content:center}
+.login-box{background:var(--bg-card);border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:12px;padding:32px 36px;width:min(420px,94vw);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.login-header{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.login-logo{width:64px;height:64px;border-radius:8px;object-fit:cover;border:2px solid var(--border-bright)}
+.login-title{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;letter-spacing:2px}
+.login-title span{color:var(--accent)}
+.login-sub{font-size:11px;color:var(--text-secondary);letter-spacing:3px;text-transform:uppercase;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.tab-row{display:flex;margin-bottom:20px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tab-btn{flex:1;padding:10px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:1px;border:none;cursor:pointer;transition:all .2s;background:transparent;color:var(--text-secondary)}
+.tab-btn.active{background:var(--accent);color:#fff}
+.field-group{margin-bottom:14px}
+.field-group label{display:block;font-size:11px;letter-spacing:2px;color:var(--text-secondary);margin-bottom:5px;text-transform:uppercase}
+.field-group input,.field-group select{width:100%;padding:10px 14px;background:var(--bg-deep);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-family:'Exo 2',sans-serif;font-size:14px;outline:none;transition:border .2s}
+.field-group input:focus,.field-group select:focus{border-color:var(--accent)}
+.field-group select option{background:var(--bg-mid)}
+.btn-primary{width:100%;padding:12px;margin-top:6px;background:linear-gradient(135deg,var(--accent),#1565c0);border:none;border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s}
+.btn-primary:hover{filter:brightness(1.15)}
+.msg-error{color:var(--danger);font-size:12px;margin-top:8px;text-align:center;min-height:18px}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--bg-mid);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar-logo{width:34px;height:34px;border-radius:6px;object-fit:cover}
+.topbar-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:2px}
+.topbar-title span{color:var(--accent)}
+.topbar-user{margin-left:auto;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+.btn-icon{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-secondary);padding:5px 10px;cursor:pointer;font-size:12px;transition:all .2s}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent)}
+/* APPALTI */
+#screen-appalti{background:var(--bg-deep)}
+.content-area{flex:1;overflow-y:auto;padding:16px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:2px;color:var(--text-secondary);text-transform:uppercase}
+.btn-add{padding:7px 16px;background:var(--accent);border:none;border-radius:6px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.btn-add:hover{filter:brightness(1.2)}
+.appalto-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px}
+.appalto-card:hover{border-color:var(--accent);transform:translateX(2px)}
+.appalto-info{flex:1;min-width:0}
+.appalto-name{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;margin-bottom:2px}
+.appalto-meta{font-size:11px;color:var(--text-secondary)}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);border-radius:5px;padding:4px 8px;cursor:pointer;font-size:11px;transition:all .2s}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-dim)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:12px;padding:26px;width:min(480px,94vw);box-shadow:0 32px 80px rgba(0,0,0,.8)}
+.modal-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn-secondary{padding:7px 18px;background:transparent;border:1px solid var(--border-bright);border-radius:6px;color:var(--text-secondary);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;transition:all .2s}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-confirm{padding:7px 18px;background:var(--accent);border:none;border-radius:6px;color:#fff;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;transition:all .2s}
+.btn-confirm:hover{filter:brightness(1.2)}
+/* CRONO */
+#screen-crono{background:var(--bg-deep);flex-direction:column}
+.crono-toolbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--bg-mid);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.crono-appalto-name{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;flex:1;min-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-toolbar{padding:5px 12px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;border:1px solid var(--border-bright);background:transparent;color:var(--text-secondary);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-toolbar:hover{border-color:var(--accent);color:var(--accent)}
+.btn-toolbar.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-toolbar.success{background:var(--success);border-color:var(--success);color:#fff}
+.btn-toolbar.warning{background:var(--warning);border-color:var(--warning);color:#000}
+/* GANTT */
+.gantt-wrapper{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.gantt-header-row{display:flex;flex-shrink:0;background:var(--bg-mid);border-bottom:2px solid var(--border-bright);position:relative;z-index:10}
+.gantt-label-col-header{width:var(--label-w);min-width:var(--label-w);flex-shrink:0;border-right:2px solid var(--border-bright);padding:0 8px;display:flex;align-items:center;font-size:11px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
+.gantt-timeline-header{flex:1;overflow:hidden}
+.gantt-timeline-header-inner{min-width:max-content}
+.months-row{display:flex;height:22px}
+.month-cell{height:22px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:600;color:var(--accent);letter-spacing:1px;text-transform:uppercase;border-right:1px solid var(--border-bright);display:flex;align-items:center;justify-content:center;background:var(--bg-elevated);overflow:hidden}
+.weeks-row{display:flex;height:18px}
+.week-cell{width:var(--week-w);min-width:var(--week-w);height:18px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);border-right:1px solid var(--border);display:flex;align-items:center;justify-content:center;background:var(--bg-mid);flex-shrink:0}
+.week-cell.today-week{background:rgba(30,144,255,.18);color:var(--accent);font-weight:700}
+/* Body */
+.gantt-body-wrap{flex:1;display:flex;overflow:hidden}
+.gantt-body-labels{width:var(--label-w);min-width:var(--label-w);flex-shrink:0;border-right:2px solid var(--border-bright);overflow-y:auto;overflow-x:hidden}
+.gantt-body-labels::-webkit-scrollbar{width:4px}
+.gantt-body-chart-wrap{flex:1;overflow:auto;position:relative}
+.gantt-body-chart-wrap::-webkit-scrollbar{width:6px;height:8px}
+.gantt-body-chart-wrap::-webkit-scrollbar-track{background:var(--bg-deep)}
+.gantt-body-chart-wrap::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px}
+.gantt-chart-inner{min-width:max-content;position:relative}
+/* Rows */
+.gantt-row-label{display:flex;align-items:center;height:var(--row-h);border-bottom:1px solid var(--border);cursor:grab;position:relative;transition:background .15s}
+.gantt-row-label:hover{background:rgba(30,144,255,.05)}
+.gantt-row-label.drag-over-top::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);z-index:5}
+.gantt-row-label.drag-over-bottom::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);z-index:5}
+.row-indent{flex-shrink:0}
+.row-toggle{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-dim);font-size:10px;border-radius:3px;transition:all .15s;user-select:none}
+.row-toggle:hover{color:var(--accent)}
+.row-code{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2);width:54px;flex-shrink:0;padding-left:2px}
+.row-name{flex:1;font-size:12px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.level-0 .row-name{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700}
+.level-1 .row-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;color:var(--text-secondary)}
+.level-2 .row-name{font-size:11px;color:var(--text-dim)}
+.row-pct{font-family:'Share Tech Mono',monospace;font-size:10px;width:30px;text-align:right;flex-shrink:0;color:var(--success);padding-right:4px}
+.row-actions{display:none;gap:2px;flex-shrink:0;padding-right:4px}
+.gantt-row-label:hover .row-actions{display:flex}
+.btn-mini{background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text-dim);cursor:pointer;font-size:9px;padding:2px 4px;transition:all .15s;line-height:1}
+.btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+.btn-mini.del:hover{border-color:var(--danger);color:var(--danger)}
+/* Chart row */
+.gantt-chart-row{display:flex;align-items:center;height:var(--row-h);border-bottom:1px solid var(--border);position:relative}
+.week-slot{width:var(--week-w);min-width:var(--week-w);height:100%;border-right:1px solid var(--border);flex-shrink:0;background:transparent}
+.week-slot.today-col{background:rgba(30,144,255,.04)}
+/* Gantt bar */
+.gantt-bar{position:absolute;top:5px;height:calc(var(--row-h) - 10px);border-radius:4px;cursor:grab;display:flex;align-items:center;overflow:hidden;min-width:var(--week-w);user-select:none;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.gantt-bar:active{cursor:grabbing}
+.level-0 .gantt-bar{background:linear-gradient(135deg,#1e90ff 0%,#1565c0 100%)}
+.level-1 .gantt-bar{background:linear-gradient(135deg,#00d4aa 0%,#00897b 100%)}
+.level-2 .gantt-bar{background:linear-gradient(135deg,#ff6b35 0%,#c0392b 100%)}
+.bar-progress-fill{position:absolute;top:0;left:0;height:100%;background:rgba(255,255,255,.35);pointer-events:none;transition:width .2s}
+.prog-cells{position:absolute;inset:0;display:flex;pointer-events:none}
+.prog-cell{flex:1;border-right:1px solid rgba(255,255,255,.15);cursor:pointer;pointer-events:all;transition:background .1s}
+.prog-cell.done{background:rgba(255,255,255,.38)}
+.prog-cell:hover{background:rgba(255,255,255,.25)}
+.prog-cell:last-child{border-right:none}
+.bar-resize-l,.bar-resize-r{width:7px;height:100%;cursor:col-resize;background:rgba(0,0,0,.25);flex-shrink:0;position:absolute;top:0}
+.bar-resize-l{left:0;border-radius:4px 0 0 4px}
+.bar-resize-r{right:0;border-radius:0 4px 4px 0}
+/* Today line */
+.today-line-overlay{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);pointer-events:none;z-index:6;box-shadow:0 0 8px var(--accent-glow)}
+.today-label{position:absolute;top:2px;left:4px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--accent);white-space:nowrap;background:var(--bg-mid);padding:1px 4px;border-radius:2px}
+/* Scrollbars */
+::-webkit-scrollbar{width:5px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px}
+/* print */
+@media print{
+  body{overflow:visible;background:#fff;color:#000}
+  .screen{position:static;display:none;overflow:visible}
+  #screen-crono{display:flex!important;overflow:visible;height:auto}
+  .crono-toolbar,.topbar{display:none}
+  .gantt-wrapper,.gantt-body-wrap,.gantt-body-chart-wrap{overflow:visible;height:auto}
+  .gantt-body-labels{overflow:visible}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-header">
+      <img class="login-logo" id="login-logo-img" alt="MP">
+      <div><div class="login-title">MP_<span>crono</span></div></div>
+    </div>
+    <div class="login-sub">Cronoprogramma · Appalti Pubblici</div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('accedi')">Accedi</button>
+      <button class="tab-btn" onclick="switchTab('registrati')">Registrati</button>
+    </div>
+    <div id="tab-accedi">
+      <div class="field-group"><label>Email</label><input type="email" id="login-email" placeholder="nome@azienda.it"></div>
+      <div class="field-group"><label>Password</label><input type="password" id="login-pwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-primary" onclick="doLogin()">ENTRA</button>
+    </div>
+    <div id="tab-registrati" style="display:none">
+      <div class="field-group"><label>Nome completo</label><input type="text" id="reg-nome" placeholder="Mario Rossi"></div>
+      <div class="field-group"><label>Email</label><input type="email" id="reg-email" placeholder="nome@azienda.it"></div>
+      <div class="field-group"><label>Password</label><input type="password" id="reg-pwd" placeholder="••••••••"></div>
+      <div class="field-group"><label>Ruolo</label>
+        <select id="reg-ruolo">
+          <option value="DL">Direttore Lavori</option>
+          <option value="IC">Ispettore di Cantiere</option>
+          <option value="DO">Direttore Operativo</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="doRegister()">CREA ACCOUNT</button>
+    </div>
+    <div class="msg-error" id="login-msg"></div>
+  </div>
+</div>
+
+<!-- ===== APPALTI ===== -->
+<div id="screen-appalti" class="screen">
+  <div class="topbar">
+    <img class="topbar-logo" id="topbar-logo" alt="MP">
+    <div class="topbar-title">MP_<span>crono</span></div>
+    <div class="topbar-user">
+      <span id="topbar-username"></span>
+      <button class="btn-icon" onclick="doLogout()">Esci</button>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="section-header">
+      <div class="section-title">📋 I miei Appalti</div>
+      <button class="btn-add" onclick="openModalAppalto()">➕ Nuovo Appalto</button>
+    </div>
+    <div id="appalti-list"></div>
+  </div>
+</div>
+
+<!-- ===== CRONO ===== -->
+<div id="screen-crono" class="screen">
+  <div class="topbar">
+    <img class="topbar-logo" id="crono-logo" alt="MP">
+    <div class="topbar-title">MP_<span>crono</span></div>
+    <div class="topbar-user">
+      <span id="crono-username"></span>
+      <button class="btn-icon" onclick="goToAppalti()">← Lista</button>
+    </div>
+  </div>
+  <div class="crono-toolbar">
+    <div class="crono-appalto-name" id="crono-appalto-name"></div>
+    <button class="btn-toolbar primary" onclick="addAttivita(null)">➕ Attività</button>
+    <button class="btn-toolbar" onclick="openModalSetup()">⚙️ Impostazioni</button>
+    <button class="btn-toolbar success" onclick="exportExcel()">📊 Excel</button>
+    <button class="btn-toolbar warning" onclick="window.print()">🖨️ Stampa PDF</button>
+  </div>
+  <div class="gantt-wrapper" id="gantt-wrapper">
+    <!-- Header -->
+    <div class="gantt-header-row" id="gantt-header">
+      <div class="gantt-label-col-header">Attività</div>
+      <div class="gantt-timeline-header" id="gantt-timeline-header">
+        <div class="gantt-timeline-header-inner" id="gantt-timeline-header-inner">
+          <div class="months-row" id="months-row"></div>
+          <div class="weeks-row" id="weeks-row"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Body -->
+    <div class="gantt-body-wrap">
+      <div class="gantt-body-labels" id="gantt-body-labels"></div>
+      <div class="gantt-body-chart-wrap" id="gantt-chart-wrap">
+        <div class="gantt-chart-inner" id="gantt-chart-inner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL APPALTO ===== -->
+<div class="modal-overlay" id="modal-appalto">
+  <div class="modal">
+    <div class="modal-title" id="modal-appalto-title">Nuovo Appalto</div>
+    <div class="field-group"><label>Nome Appalto</label><input type="text" id="appalto-nome" placeholder="es. Manutenzione strade 2026"></div>
+    <div class="field-group"><label>Committente</label><input type="text" id="appalto-committente" placeholder="Comune di..."></div>
+    <div class="field-group"><label>CUP / CIG</label><input type="text" id="appalto-cup" placeholder="CIG 0000000000"></div>
+    <div class="field-group"><label>Data inizio lavori</label><input type="date" id="appalto-start"></div>
+    <div class="field-group"><label>Durata totale (settimane)</label><input type="number" id="appalto-durata" min="1" max="200" value="26"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-appalto')">Annulla</button>
+      <button class="btn-confirm" onclick="saveAppalto()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL ATTIVITA ===== -->
+<div class="modal-overlay" id="modal-attivita">
+  <div class="modal">
+    <div class="modal-title" id="modal-att-title">Nuova Attività</div>
+    <div class="field-group"><label>Nome attività</label><input type="text" id="att-nome" placeholder="es. Demolizioni"></div>
+    <div class="field-group"><label>Settimana inizio (da inizio appalto)</label><input type="number" id="att-start" min="1" value="1"></div>
+    <div class="field-group"><label>Durata (settimane)</label><input type="number" id="att-dur" min="1" value="4"></div>
+    <input type="hidden" id="att-parent-id">
+    <input type="hidden" id="att-edit-id">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-attivita')">Annulla</button>
+      <button class="btn-confirm" onclick="saveAttivita()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL SETUP CRONO ===== -->
+<div class="modal-overlay" id="modal-setup">
+  <div class="modal">
+    <div class="modal-title">⚙️ Impostazioni Cronoprogramma</div>
+    <div class="field-group"><label>Data inizio lavori</label><input type="date" id="setup-start"></div>
+    <div class="field-group"><label>Settimane totali</label><input type="number" id="setup-weeks" min="4" max="260"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-setup')">Annulla</button>
+      <button class="btn-confirm" onclick="saveSetup()">Aggiorna</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL CONFIRM DEL ===== -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-title">⚠️ Conferma eliminazione</div>
+    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:8px" id="confirm-msg">Eliminare questo elemento?</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-confirm')">Annulla</button>
+      <button class="btn-confirm" style="background:var(--danger)" id="confirm-ok-btn">Elimina</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const LOGO_B64 = '/9j/4AAQSkZJRgABAQEAYABgAAD/4QL0RXhpZgAATU0AKgAAAAgABAE7AAIAAAAOAAABSodpAAQAAAABAAABWJydAAEAAAAcAAAC0OocAAcAAAEMAAAAPgAAAAAc6gAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT3B0aXBsZXggNzAxMAAABZADAAIAAAAUAAACppAEAAIAAAAUAAACupKRAAIAAAADNDcAAJKSAAIAAAADNDcAAOocAAcAAAEMAAABmgAAAAAc6gAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjAyNjowMzoyOSAxNTo0NTo1OAAyMDI2OjAzOjI5IDE1OjQ1OjU4AAAATwBwAHQAaQBwAGwAZQB4ACAANwAwADEAMAAAAP/hBCBodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvADw/eHBhY2tldCBiZWdpbj0n77u/JyBpZD0nVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkJz8+DQo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIj48cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPjxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSJ1dWlkOmZhZjViZGQ1LWJhM2QtMTFkYS1hZDMxLWQzM2Q3NTE4MmYxYiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIi8+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iPjx4bXA6Q3JlYXRlRGF0ZT4yMDI2LTAzLTI5VDE1OjQ1OjU4LjQ3MTwveG1wOkNyZWF0ZURhdGU+PC9yZGY6RGVzY3JpcHRpb24+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iPjxkYzpjcmVhdG9yPjxyZGY6U2VxIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+PHJkZjpsaT5PcHRpcGxleCA3MDEwPC9yZGY6bGk+PC9yZGY6U2VxPg0KCQkJPC9kYzpjcmVhdG9yPjwvcmRmOkRlc2NyaXB0aW9uPjwvcmRmOlJERj48L3g6eG1wbWV0YT4NCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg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';
+
+document.getElementById('login-logo-img').src = 'data:image/jpeg;base64,' + LOGO_B64;
+document.getElementById('topbar-logo').src = 'data:image/jpeg;base64,' + LOGO_B64;
+document.getElementById('crono-logo').src = 'data:image/jpeg;base64,' + LOGO_B64;
+
+let DB = JSON.parse(localStorage.getItem('mpcrono_db') || 'null') || {users:[], appalti:[]};
+let currentUser = JSON.parse(sessionStorage.getItem('mpcrono_user') || 'null');
+let currentAppalto = null;
+let editAppaltoId = null;
+
+function saveDB(){ localStorage.setItem('mpcrono_db', JSON.stringify(DB)); }
+
+// ===================== AUTH =====================
+function switchTab(t){
+  document.getElementById('tab-accedi').style.display = t==='accedi'?'':'none';
+  document.getElementById('tab-registrati').style.display = t==='registrati'?'':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(t==='accedi'&&i===0)||(t==='registrati'&&i===1)));
+}
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pwd   = document.getElementById('login-pwd').value;
+  const u = DB.users.find(u=>u.email===email && u.pwd===pwd);
+  if(!u){ document.getElementById('login-msg').textContent='Email o password errati'; return; }
+  currentUser = u;
+  sessionStorage.setItem('mpcrono_user', JSON.stringify(u));
+  showAppalti();
+}
+function doRegister(){
+  const nome  = document.getElementById('reg-nome').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pwd   = document.getElementById('reg-pwd').value;
+  const ruolo = document.getElementById('reg-ruolo').value;
+  if(!nome||!email||!pwd){ document.getElementById('login-msg').textContent='Compila tutti i campi'; return; }
+  if(DB.users.find(u=>u.email===email)){ document.getElementById('login-msg').textContent='Email già registrata'; return; }
+  const u={id:uid(),nome,email,pwd,ruolo};
+  DB.users.push(u); saveDB();
+  currentUser=u; sessionStorage.setItem('mpcrono_user',JSON.stringify(u));
+  showAppalti();
+}
+function doLogout(){ currentUser=null; sessionStorage.removeItem('mpcrono_user'); showScreen('screen-login'); }
+
+// ===================== SCREENS =====================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showAppalti(){
+  document.getElementById('topbar-username').textContent = currentUser.nome + ' (' + currentUser.ruolo + ')';
+  showScreen('screen-appalti');
+  renderAppalti();
+}
+function goToAppalti(){ showAppalti(); }
+
+// ===================== APPALTI =====================
+function renderAppalti(){
+  const list = document.getElementById('appalti-list');
+  const mine = DB.appalti.filter(a=>a.userId===currentUser.id);
+  if(!mine.length){
+    list.innerHTML='<div class="empty-state"><div class="icon">🏗️</div><div>Nessun appalto.<br>Crea il tuo primo cronoprogramma!</div></div>';
+    return;
+  }
+  list.innerHTML = mine.map(a=>`
+    <div class="appalto-card" onclick="openCrono('${a.id}')">
+      <div style="font-size:26px">🏗️</div>
+      <div class="appalto-info">
+        <div class="appalto-name">${esc(a.nome)}</div>
+        <div class="appalto-meta">${esc(a.committente||'')} &nbsp;|&nbsp; ${a.totalWeeks} settimane &nbsp;|&nbsp; ${formatDate(a.startDate)}</div>
+      </div>
+      <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+        <button class="btn-icon" onclick="openModalAppaltoEdit('${a.id}')">✏️</button>
+        <button class="btn-danger" onclick="confirmDelete('Eliminare l\'appalto e tutto il cronoprogramma?',()=>deleteAppalto('${a.id}'))">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModalAppalto(){
+  editAppaltoId = null;
+  document.getElementById('modal-appalto-title').textContent='Nuovo Appalto';
+  document.getElementById('appalto-nome').value='';
+  document.getElementById('appalto-committente').value='';
+  document.getElementById('appalto-cup').value='';
+  document.getElementById('appalto-start').value = todayISO();
+  document.getElementById('appalto-durata').value=26;
+  openModal('modal-appalto');
+}
+function openModalAppaltoEdit(id){
+  const a = DB.appalti.find(x=>x.id===id);
+  if(!a) return;
+  editAppaltoId = id;
+  document.getElementById('modal-appalto-title').textContent='Modifica Appalto';
+  document.getElementById('appalto-nome').value=a.nome;
+  document.getElementById('appalto-committente').value=a.committente||'';
+  document.getElementById('appalto-cup').value=a.cup||'';
+  document.getElementById('appalto-start').value=a.startDate;
+  document.getElementById('appalto-durata').value=a.totalWeeks;
+  openModal('modal-appalto');
+}
+function saveAppalto(){
+  const nome=document.getElementById('appalto-nome').value.trim();
+  if(!nome){alert('Inserisci il nome dell\'appalto');return;}
+  const obj={
+    nome,
+    committente:document.getElementById('appalto-committente').value.trim(),
+    cup:document.getElementById('appalto-cup').value.trim(),
+    startDate:document.getElementById('appalto-start').value || todayISO(),
+    totalWeeks:parseInt(document.getElementById('appalto-durata').value)||26
+  };
+  if(editAppaltoId){
+    const a=DB.appalti.find(x=>x.id===editAppaltoId);
+    Object.assign(a,obj);
+  } else {
+    DB.appalti.push({id:uid(), userId:currentUser.id, attivita:[], ...obj});
+  }
+  saveDB(); closeModal('modal-appalto'); renderAppalti();
+}
+function deleteAppalto(id){
+  DB.appalti = DB.appalti.filter(a=>a.id!==id);
+  saveDB(); renderAppalti();
+}
+
+// ===================== CRONO =====================
+function openCrono(id){
+  currentAppalto = DB.appalti.find(a=>a.id===id);
+  if(!currentAppalto) return;
+  document.getElementById('crono-appalto-name').textContent = currentAppalto.nome;
+  document.getElementById('crono-username').textContent = currentUser.nome;
+  showScreen('screen-crono');
+  renderGantt();
+}
+
+// ===================== ATTIVITA =====================
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+
+function getChildren(items, parentId){ return items.filter(i=>i.parentId===parentId); }
+function getLevel(items, id){
+  const item = items.find(i=>i.id===id);
+  if(!item||!item.parentId) return 0;
+  return 1 + getLevel(items, item.parentId);
+}
+
+function assignCodes(items){
+  // Build flat ordered list
+  const ordered = getOrderedFlat(items, null);
+  // Count siblings at each level for coding
+  const counters={};
+  ordered.forEach(item=>{
+    const level = getLevel(items, item.id);
+    const parentKey = item.parentId || 'root';
+    if(!counters[parentKey]) counters[parentKey]=0;
+    counters[parentKey]++;
+    // build code
+    if(level===0){
+      item._code = String(counters[parentKey]);
+    } else {
+      const parent = items.find(i=>i.id===item.parentId);
+      const grandParentKey = parent ? (parent.parentId||'root') : 'root';
+      if(!counters[item.parentId+'_code_base']) counters[item.parentId+'_code_base'] = parent ? parent._code : '';
+      if(!counters[item.id+'_sib']) counters[item.id+'_sib']=0;
+      // sibling index among same parent
+      const siblings = items.filter(i=>i.parentId===item.parentId);
+      const sibIdx = siblings.indexOf(item)+1;
+      item._code = (parent?parent._code:'') + '.' + sibIdx;
+    }
+  });
+}
+
+function getOrderedFlat(items, parentId){
+  const children = items.filter(i=>(i.parentId||null)===(parentId||null));
+  let result=[];
+  children.forEach(c=>{ result.push(c); result=result.concat(getOrderedFlat(items,c.id)); });
+  return result;
+}
+
+// ===================== MODAL ATTIVITA =====================
+let editAttId=null;
+function addAttivita(parentId){
+  editAttId=null;
+  document.getElementById('modal-att-title').textContent = parentId ? 'Nuova Sottoattività' : 'Nuova Attività';
+  document.getElementById('att-nome').value='';
+  document.getElementById('att-start').value=1;
+  document.getElementById('att-dur').value=4;
+  document.getElementById('att-parent-id').value=parentId||'';
+  document.getElementById('att-edit-id').value='';
+  openModal('modal-attivita');
+}
+function editAttivita(id){
+  const att = currentAppalto.attivita.find(a=>a.id===id);
+  if(!att) return;
+  editAttId=id;
+  document.getElementById('modal-att-title').textContent='Modifica Attività';
+  document.getElementById('att-nome').value=att.nome;
+  document.getElementById('att-start').value=att.startWeek;
+  document.getElementById('att-dur').value=att.durationWeeks;
+  document.getElementById('att-parent-id').value=att.parentId||'';
+  document.getElementById('att-edit-id').value=id;
+  openModal('modal-attivita');
+}
+function saveAttivita(){
+  const nome=document.getElementById('att-nome').value.trim();
+  if(!nome){alert('Inserisci nome');return;}
+  const startWeek=Math.max(1,parseInt(document.getElementById('att-start').value)||1);
+  const durationWeeks=Math.max(1,parseInt(document.getElementById('att-dur').value)||1);
+  const parentId=document.getElementById('att-parent-id').value||null;
+  const editId=document.getElementById('att-edit-id').value||null;
+
+  // max 2 livelli
+  if(parentId){
+    const parent=currentAppalto.attivita.find(a=>a.id===parentId);
+    if(parent && parent.parentId){
+      const grandParent=currentAppalto.attivita.find(a=>a.id===parent.parentId);
+      if(grandParent && grandParent.parentId){alert('Massimo 2 sottolivelli');return;}
+    }
+  }
+  if(editId){
+    const att=currentAppalto.attivita.find(a=>a.id===editId);
+    att.nome=nome; att.startWeek=startWeek; att.durationWeeks=durationWeeks;
+  } else {
+    currentAppalto.attivita.push({id:uid(),nome,startWeek,durationWeeks,parentId,progress:[],collapsed:false});
+  }
+  saveDB(); closeModal('modal-attivita'); renderGantt();
+}
+function deleteAttivita(id){
+  // Delete item and all descendants
+  function collectIds(rootId){
+    let ids=[rootId];
+    currentAppalto.attivita.filter(a=>a.parentId===rootId).forEach(c=>{ ids=ids.concat(collectIds(c.id)); });
+    return ids;
+  }
+  const toDelete=collectIds(id);
+  currentAppalto.attivita=currentAppalto.attivita.filter(a=>!toDelete.includes(a.id));
+  saveDB(); renderGantt();
+}
+
+// ===================== SETUP =====================
+function openModalSetup(){
+  document.getElementById('setup-start').value=currentAppalto.startDate;
+  document.getElementById('setup-weeks').value=currentAppalto.totalWeeks;
+  openModal('modal-setup');
+}
+function saveSetup(){
+  currentAppalto.startDate=document.getElementById('setup-start').value||todayISO();
+  currentAppalto.totalWeeks=Math.max(4,parseInt(document.getElementById('setup-weeks').value)||26);
+  saveDB(); closeModal('modal-setup'); renderGantt();
+}
+
+// ===================== GANTT RENDER =====================
+function renderGantt(){
+  const appalto=currentAppalto;
+  const totalW=appalto.totalWeeks;
+  const startDate=new Date(appalto.startDate+'T00:00:00');
+  const WEEK_W=28; // px per week
+
+  // Calc today week index (0-based from start)
+  const todayMs = Date.now();
+  const todayWeekIdx = Math.floor((todayMs - startDate.getTime())/(7*24*3600*1000));
+
+  // Get ordered flat list (visible only - respecting collapsed)
+  assignCodes(appalto.attivita);
+  const allOrdered=getOrderedFlat(appalto.attivita,null);
+  const visibleRows=[];
+  function isVisible(item){
+    if(!item.parentId) return true;
+    const parent=appalto.attivita.find(a=>a.id===item.parentId);
+    if(!parent) return true;
+    if(parent.collapsed) return false;
+    return isVisible(parent);
+  }
+  allOrdered.forEach(item=>{ if(isVisible(item)) visibleRows.push(item); });
+
+  // ---- TIMELINE HEADER ----
+  // Build months
+  let monthsHtml='', weeksHtml='';
+  let curMonth=-1, curMonthWeeks=0, curMonthName='';
+  const monthNames=['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+
+  // collect month groups
+  const monthGroups=[];
+  for(let w=0;w<totalW;w++){
+    const d=new Date(startDate.getTime()+w*7*24*3600*1000);
+    const m=d.getMonth();
+    if(monthGroups.length===0||monthGroups[monthGroups.length-1].m!==m){
+      monthGroups.push({m,name:monthNames[m]+' '+d.getFullYear().toString().slice(2),count:1});
+    } else {
+      monthGroups[monthGroups.length-1].count++;
+    }
+  }
+  monthsHtml=monthGroups.map(g=>`<div class="month-cell" style="width:${g.count*WEEK_W}px;min-width:${g.count*WEEK_W}px">${g.name}</div>`).join('');
+
+  for(let w=0;w<totalW;w++){
+    const d=new Date(startDate.getTime()+w*7*24*3600*1000);
+    const isToday=(w===todayWeekIdx);
+    weeksHtml+=`<div class="week-cell${isToday?' today-week':''}" data-week="${w}">W${w+1}</div>`;
+  }
+
+  document.getElementById('months-row').innerHTML=monthsHtml;
+  document.getElementById('weeks-row').innerHTML=weeksHtml;
+
+  // Sync scroll header with chart
+  const chartWrap=document.getElementById('gantt-chart-wrap');
+  const headerInner=document.getElementById('gantt-timeline-header-inner');
+  chartWrap.onscroll=function(){
+    headerInner.style.transform=`translateX(-${chartWrap.scrollLeft}px)`;
+    document.getElementById('gantt-body-labels').scrollTop=chartWrap.scrollTop;
+  };
+
+  // ---- LABELS ----
+  const labelsEl=document.getElementById('gantt-body-labels');
+  const chartEl=document.getElementById('gantt-chart-inner');
+
+  labelsEl.innerHTML='';
+  chartEl.innerHTML='';
+
+  // today line
+  if(todayWeekIdx>=0 && todayWeekIdx<totalW){
+    const todayLeft=todayWeekIdx*WEEK_W + WEEK_W/2;
+    const todayLineEl=document.createElement('div');
+    todayLineEl.className='today-line-overlay';
+    todayLineEl.style.left=todayLeft+'px';
+    todayLineEl.innerHTML='<div class="today-label">OGGI</div>';
+    chartEl.appendChild(todayLineEl);
+  }
+
+  // --- DRAG ROW state ---
+  let dragId=null, dragOverId=null, dragPos='after';
+
+  visibleRows.forEach(item=>{
+    const level=getLevel(appalto.attivita,item.id);
+    const hasChildren=appalto.attivita.some(a=>a.parentId===item.id);
+    const pct=calcPct(item);
+
+    // ---- LABEL ROW ----
+    const labelRow=document.createElement('div');
+    labelRow.className='gantt-row-label level-'+level;
+    labelRow.dataset.id=item.id;
+    labelRow.draggable=true;
+
+    const children=appalto.attivita.filter(a=>a.parentId===item.id);
+    const canAddSub=level<2;
+
+    labelRow.innerHTML=`
+      <div class="row-indent" style="width:${level*16}px"></div>
+      <div class="row-toggle">${hasChildren?(item.collapsed?'▶':'▼'):'·'}</div>
+      <div class="row-code">${item._code||''}</div>
+      <div class="row-name">${esc(item.nome)}</div>
+      <div class="row-pct">${pct}%</div>
+      <div class="row-actions">
+        ${canAddSub?`<button class="btn-mini" title="Aggiungi sottoattività" onclick="event.stopPropagation();addAttivita('${item.id}')">+↳</button>`:''}
+        <button class="btn-mini" title="Modifica" onclick="event.stopPropagation();editAttivita('${item.id}')">✏</button>
+        <button class="btn-mini del" title="Elimina" onclick="event.stopPropagation();confirmDelete('Eliminare questa attività e le sue sottoattività?',()=>deleteAttivita('${item.id}'))">✕</button>
+      </div>
+    `;
+
+    // Toggle collapse
+    labelRow.querySelector('.row-toggle').addEventListener('click',e=>{
+      e.stopPropagation();
+      if(!hasChildren) return;
+      item.collapsed=!item.collapsed;
+      saveDB(); renderGantt();
+    });
+
+    // Drag & Drop
+    labelRow.addEventListener('dragstart',e=>{
+      dragId=item.id;
+      e.dataTransfer.effectAllowed='move';
+    });
+    labelRow.addEventListener('dragover',e=>{
+      e.preventDefault();
+      if(dragId===item.id) return;
+      const rect=labelRow.getBoundingClientRect();
+      dragPos = e.clientY < rect.top+rect.height/2 ? 'before' : 'after';
+      dragOverId=item.id;
+      document.querySelectorAll('.gantt-row-label').forEach(r=>r.classList.remove('drag-over-top','drag-over-bottom'));
+      labelRow.classList.add(dragPos==='before'?'drag-over-top':'drag-over-bottom');
+    });
+    labelRow.addEventListener('dragleave',()=>{
+      labelRow.classList.remove('drag-over-top','drag-over-bottom');
+    });
+    labelRow.addEventListener('drop',e=>{
+      e.preventDefault();
+      if(dragId && dragOverId && dragId!==dragOverId){
+        moveAttivita(dragId, dragOverId, dragPos);
+      }
+      dragId=null; dragOverId=null;
+    });
+    labelRow.addEventListener('dragend',()=>{
+      document.querySelectorAll('.gantt-row-label').forEach(r=>r.classList.remove('drag-over-top','drag-over-bottom'));
+    });
+
+    labelsEl.appendChild(labelRow);
+
+    // ---- CHART ROW ----
+    const chartRow=document.createElement('div');
+    chartRow.className='gantt-chart-row level-'+level;
+    chartRow.style.width=(totalW*WEEK_W)+'px';
+
+    // week slots (background grid)
+    for(let w=0;w<totalW;w++){
+      const slot=document.createElement('div');
+      slot.className='week-slot'+(w===todayWeekIdx?' today-col':'');
+      chartRow.appendChild(slot);
+    }
+
+    // Gantt bar
+    if(item.startWeek>=1 && item.durationWeeks>=1){
+      const sw=Math.min(item.startWeek-1, totalW-1);
+      const dw=Math.min(item.durationWeeks, totalW-sw);
+      const barEl=document.createElement('div');
+      barEl.className='gantt-bar';
+      barEl.style.left=(sw*WEEK_W)+'px';
+      barEl.style.width=(dw*WEEK_W)+'px';
+
+      // progress fill bg
+      const fillEl=document.createElement('div');
+      fillEl.className='bar-progress-fill';
+      fillEl.style.width=pct+'%';
+      barEl.appendChild(fillEl);
+
+      // progress cells (clickable squares)
+      const cellsEl=document.createElement('div');
+      cellsEl.className='prog-cells';
+      const prog=item.progress||[];
+      for(let c=0;c<dw;c++){
+        const cell=document.createElement('div');
+        cell.className='prog-cell'+(prog.includes(c)?' done':'');
+        cell.addEventListener('click',e=>{
+          e.stopPropagation();
+          if(!item.progress) item.progress=[];
+          if(item.progress.includes(c)) item.progress=item.progress.filter(x=>x!==c);
+          else item.progress.push(c);
+          saveDB(); renderGantt();
+        });
+        cellsEl.appendChild(cell);
+      }
+      barEl.appendChild(cellsEl);
+
+      // resize handles
+      const resL=document.createElement('div'); resL.className='bar-resize-l';
+      const resR=document.createElement('div'); resR.className='bar-resize-r';
+      barEl.appendChild(resL);
+      barEl.appendChild(resR);
+
+      // ---- BAR DRAG (move) ----
+      setupBarDrag(barEl, resL, resR, item, WEEK_W, totalW);
+
+      chartRow.appendChild(barEl);
+    }
+
+    chartEl.appendChild(chartRow);
+  });
+}
+
+// ===================== BAR DRAG =====================
+function setupBarDrag(barEl, resL, resR, item, WEEK_W, totalW){
+  let dragging=false, resizing=null, startX=0, origStart=0, origDur=0;
+
+  function onMove(e){
+    if(!dragging && !resizing) return;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const dx=clientX-startX;
+    const dw=Math.round(dx/WEEK_W);
+    if(resizing==='left'){
+      const newStart=Math.max(1, origStart+dw);
+      const newDur=Math.max(1, origDur-(newStart-origStart));
+      item.startWeek=newStart; item.durationWeeks=newDur;
+    } else if(resizing==='right'){
+      item.durationWeeks=Math.max(1,Math.min(origDur+dw, totalW-item.startWeek+1));
+    } else {
+      item.startWeek=Math.max(1,Math.min(origStart+dw, totalW-item.durationWeeks+1));
+    }
+    // live update bar position
+    barEl.style.left=((item.startWeek-1)*WEEK_W)+'px';
+    barEl.style.width=(item.durationWeeks*WEEK_W)+'px';
+  }
+  function onEnd(){
+    if(dragging||resizing){ saveDB(); renderGantt(); }
+    dragging=false; resizing=null;
+    document.removeEventListener('mousemove',onMove);
+    document.removeEventListener('mouseup',onEnd);
+    document.removeEventListener('touchmove',onMove);
+    document.removeEventListener('touchend',onEnd);
+  }
+  function startDrag(e, mode){
+    e.stopPropagation(); e.preventDefault();
+    dragging=(mode==='move'); resizing=(mode!=='move'?mode:null);
+    const clientX=e.touches?e.touches[0].clientX:e.clientX;
+    startX=clientX; origStart=item.startWeek; origDur=item.durationWeeks;
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onEnd);
+    document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('touchend',onEnd);
+  }
+  barEl.addEventListener('mousedown',e=>{ if(e.target===resL||e.target===resR) return; startDrag(e,'move'); });
+  barEl.addEventListener('touchstart',e=>{ if(e.target===resL||e.target===resR) return; startDrag(e,'move'); },{passive:false});
+  resL.addEventListener('mousedown',e=>startDrag(e,'left'));
+  resL.addEventListener('touchstart',e=>startDrag(e,'left'),{passive:false});
+  resR.addEventListener('mousedown',e=>startDrag(e,'right'));
+  resR.addEventListener('touchstart',e=>startDrag(e,'right'),{passive:false});
+}
+
+// ===================== MOVE ROW =====================
+function moveAttivita(dragId, targetId, pos){
+  const items=currentAppalto.attivita;
+  const dragItem=items.find(i=>i.id===dragId);
+  const targetItem=items.find(i=>i.id===targetId);
+  if(!dragItem||!targetItem) return;
+
+  // Reorder in flat array
+  const dragIdx=items.indexOf(dragItem);
+  items.splice(dragIdx,1);
+
+  const targetIdx=items.indexOf(targetItem);
+  const insertAt=pos==='before'?targetIdx:targetIdx+1;
+
+  // Also set same parentId as target (drag to same level)
+  dragItem.parentId=targetItem.parentId||null;
+
+  items.splice(insertAt,0,dragItem);
+  saveDB(); renderGantt();
+}
+
+// ===================== HELPERS =====================
+function calcPct(item){
+  if(!item.durationWeeks) return 0;
+  const done=(item.progress||[]).length;
+  return Math.round((done/item.durationWeeks)*100);
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function formatDate(s){ if(!s) return '-'; const d=new Date(s+'T00:00:00'); return d.toLocaleDateString('it-IT'); }
+
+// ===================== MODALS =====================
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// click outside to close
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+function confirmDelete(msg, cb){
+  document.getElementById('confirm-msg').textContent=msg;
+  document.getElementById('confirm-ok-btn').onclick=()=>{ closeModal('modal-confirm'); cb(); };
+  openModal('modal-confirm');
+}
+
+// ===================== EXCEL EXPORT =====================
+function exportExcel(){
+  const appalto=currentAppalto;
+  assignCodes(appalto.attivita);
+  const ordered=getOrderedFlat(appalto.attivita,null);
+
+  // Build CSV with BOM for Excel italian
+  let csv='\uFEFF';
+  csv+='Codice;Nome Attività;Livello;Sett. Inizio;Durata (sett.);Data Inizio;Data Fine;Avanzamento (%)\r\n';
+
+  const startDate=new Date(appalto.startDate+'T00:00:00');
+  ordered.forEach(item=>{
+    const level=getLevel(appalto.attivita,item.id);
+    const ds=new Date(startDate.getTime()+(item.startWeek-1)*7*24*3600*1000);
+    const de=new Date(ds.getTime()+(item.durationWeeks-1)*7*24*3600*1000);
+    const pct=calcPct(item);
+    csv+=`${item._code||''};${item.nome};${level};${item.startWeek};${item.durationWeeks};${ds.toLocaleDateString('it-IT')};${de.toLocaleDateString('it-IT')};${pct}%\r\n`;
+  });
+
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='cronoprogramma_'+appalto.nome.replace(/\s+/g,'_')+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ===================== INIT =====================
+(function init(){
+  if(currentUser){
+    showAppalti();
+  }
+})();
+</script>
+</body>
+</html>
